@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity, View, TextInput, ScrollView, Image, SafeA
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker } from '../components/Map';
 import axiosInstance from '@/api/axiosInstance';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -50,7 +50,6 @@ export default function DeliveryInstructionsScreen() {
         allowsEditing: true,
         aspect: [4, 3],
         quality: 1,
-        presentationStyle: 'pageSheet',
         selectionLimit: 1,
       });
 
@@ -266,7 +265,7 @@ export default function DeliveryInstructionsScreen() {
                     onPress={() => setDropoffOption(option.id)}
                   >
                     <Ionicons 
-                      name={option.icon} 
+                      name={option.icon as any}
                       size={24} 
                       color={dropoffOption === option.id ? 'white' : theme.colors.text} 
                     />

@@ -3,7 +3,7 @@ import { Modal, View, StyleSheet, Animated, Easing, Platform, Dimensions, Toucha
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from './ThemedText';
 import { theme } from '@/constants/theme';
-import LottieView from 'lottie-react-native';
+import LottieView from '@/components/LottieView';
 import * as Notifications from 'expo-notifications';
 import { useSettings } from '@/contexts/SettingsContext';
 

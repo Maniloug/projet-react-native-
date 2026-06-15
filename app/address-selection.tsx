@@ -1,12 +1,13 @@
 import 'react-native-get-random-values';
 import { useState, useEffect } from 'react';
-import { StyleSheet, TouchableOpacity, ScrollView, View, StatusBar, Alert } from 'react-native';
+import { StyleSheet, TouchableOpacity, ScrollView, View, Alert } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
-import axiosInstance from '@/api/axiosInstance'; // Import the Axios instance
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
+import axiosInstance from '@/api/axiosInstance';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -69,7 +70,6 @@ const SAVED_ADDRESSES: SavedAddress[] = [
   }
 ];
 
-// Remplacer par votre clé API Google
 const GOOGLE_PLACES_API_KEY = 'AIzaSyAPZgtRa3ozBfhxlNLptXmR9hPL8sivT6c';
 
 const fetchAddresses = async () => {
@@ -90,10 +90,9 @@ const fetchAddresses = async () => {
   }
 };
 
-const addAddress = async (newAddress) => {
+const addAddress = async (newAddress: any) => {
   try {
     const token = await AsyncStorage.getItem('token');
-
     console.log(newAddress);
     const response = await axiosInstance.post('/api/addresses', newAddress, {
       headers: {
@@ -102,7 +101,7 @@ const addAddress = async (newAddress) => {
     });
     return response.data;
   } catch (error) {
-    console.error('Error adding address:', error, "Request:", error.request);
+    console.error('Error adding address:', error, "Request:", (error as any).request);
     return null;
   }
 };
@@ -111,7 +110,7 @@ export default function AddressSelectionScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
-  const [currentLocation, setCurrentLocation] = useState(null);
+  const [currentLocation, setCurrentLocation] = useState<any>(null);
   const { isLocationPermissionGranted } = useSettings();
   const { t } = useTranslation();
 
@@ -123,17 +122,13 @@ export default function AddressSelectionScreen() {
     loadAddresses();
   }, []);
 
-  const handleAddressSelect = (savedAddress) => {
-    // Vérifier d'où vient l'utilisateur
+  const handleAddressSelect = (savedAddress: SavedAddress) => {
     const previousScreen = router.canGoBack() ? 'previous' : 'home';
     
     if (previousScreen === 'previous') {
-      // Si l'utilisateur vient d'un autre écran (comme order.tsx), retourner à cet écran
-      // et stocker l'adresse dans AsyncStorage pour qu'elle puisse être récupérée
       AsyncStorage.setItem('selectedAddress', savedAddress.address);
       router.back();
     } else {
-      // Sinon, aller à l'écran d'accueil avec l'adresse en paramètre
       router.push({
         pathname: '/',
         params: { 
@@ -143,7 +138,7 @@ export default function AddressSelectionScreen() {
     }
   };
 
-  const handleAddAddress = async (data, details) => {
+  const handleAddAddress = async (data: any, details: any) => {
     if (details) {
       const formattedAddress = details.formatted_address;
       const coordinates = {
@@ -151,21 +146,19 @@ export default function AddressSelectionScreen() {
         longitude: details.geometry.location.lng,
       };
 
-      // Vérification pour s'assurer que l'adresse est complète
       if (!formattedAddress.match(/^\d+\s[A-z]+\s[A-z]+/)) {
         alert("Veuillez sélectionner une adresse complète.");
-        return; // Ne pas ajouter l'adresse si elle n'est pas complète
+        return;
       }
 
-      // Naviguer vers la page des instructions de livraison et passer les paramètres
       router.push({
         pathname: '/delivery-instructions',
         params: {
           selectedAddress: formattedAddress,
           latitude: coordinates.latitude,
           longitude: coordinates.longitude,
-          deliveryInstructions: '', // Passer les instructions si nécessaire
-          deliveryMethod: 'hand', // Passer une valeur par défaut ou ajuster selon vos besoins
+          deliveryInstructions: '',
+          deliveryMethod: 'hand',
         }
       });
     }
@@ -173,7 +166,6 @@ export default function AddressSelectionScreen() {
 
   const getCurrentLocation = async () => {
     try {
-      // Vérifier si la localisation est activée dans les paramètres
       const locationPermissionGranted = await isLocationPermissionGranted();
       
       if (!locationPermissionGranted) {
@@ -193,7 +185,6 @@ export default function AddressSelectionScreen() {
         accuracy: Location.Accuracy.High,
       });
 
-      // Utiliser l'API Google Geocoding pour obtenir une adresse plus précise
       const response = await fetch(
         `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.coords.latitude},${location.coords.longitude}&key=${GOOGLE_PLACES_API_KEY}&language=fr`
       );
@@ -208,10 +199,9 @@ export default function AddressSelectionScreen() {
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
           },
-          icon: 'location', // Default icon
+          icon: 'location',
         });
 
-        // Naviguer vers la page des instructions de livraison avec les informations
         router.push({
           pathname: '/delivery-instructions',
           params: {
